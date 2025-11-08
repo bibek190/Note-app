@@ -1,0 +1,108 @@
+import axios from "axios";
+import React, { useEffect, useState } from "react";
+
+const App = () => {
+  const [title, setTitle] = useState("");
+  const [content, setContent] = useState("");
+  const [notes, setNotes] = useState([]);
+
+  const API = "http://127.0.0.1:8000/api/notes/";
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  const fetchData = async () => {
+    const res = await axios.get(API);
+    setNotes(res.data);
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    const newNotes = { title, content };
+
+    try {
+      await axios.post(API, newNotes);
+      fetchData();
+      setTitle("");
+      setContent("");
+    } catch (e) {
+      console.log(e);
+    }
+  };
+
+  const handleDelete = async (id) => {
+    try {
+      await axios.delete(`${API}${id}/`);
+      fetchData();
+    } catch (e) {
+      console.log("Error deleting notes");
+    }
+  };
+
+  return (
+    <div style={{ padding: "20px" }}>
+      <h1>Notes App</h1>
+      <hr />
+      <form action="" onSubmit={handleSubmit}>
+        <input
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          type="text"
+          placeholder="Title.."
+          style={{ padding: "10px", fontSize: "1.2rem" }}
+        />
+        <br />
+        <br />
+        <textarea
+          value={content}
+          onChange={(e) => setContent(e.target.value)}
+          placeholder="Write your notes.."
+          style={{ padding: "10px", fontSize: "1.2rem" }}
+        ></textarea>
+        <br />
+        <br />
+        <button type="submit" style={{ padding: "10px", fontSize: "1.2rem" }}>
+          Add Notes +{" "}
+        </button>
+      </form>
+      {/*  */}
+      <div>
+        <h2>Your Notes</h2>
+        <div
+          style={{
+            display: "flex",
+            gap: "20px",
+            flexWrap: "wrap",
+            justifyContent: "center",
+          }}
+        >
+          {notes.map((note, index) => (
+            <div
+              key={note.id}
+              style={{
+                border: "1px solid gray",
+                width: "200px",
+                padding: "10px",
+                marginBottom: "10px",
+              }}
+            >
+              <div style={{ display: "flex", flexDirection: "column" }}>
+                <h4>{note.title}</h4>
+                <p>{note.content}</p>
+                <button
+                  onClick={() => handleDelete(note.id)}
+                  style={{ padding: "5px 10px", cursor: "pointer" }}
+                >
+                  Delete
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default App;
