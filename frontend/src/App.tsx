@@ -5,6 +5,7 @@ const App = () => {
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [notes, setNotes] = useState([]);
+  const [editId, setEditId] = useState(null);
 
   const API = "http://127.0.0.1:8000/api/notes/";
 
@@ -22,7 +23,15 @@ const App = () => {
     const newNotes = { title, content };
 
     try {
-      await axios.post(API, newNotes);
+      if (editId) {
+        await axios.put(`${API}${editId}/`, newNotes);
+        alert("Note updated succesfully");
+        setEditId(null);
+      } else {
+        await axios.post(API, newNotes);
+        alert("Note added succesfully");
+      }
+
       fetchData();
       setTitle("");
       setContent("");
@@ -32,12 +41,25 @@ const App = () => {
   };
 
   const handleDelete = async (id) => {
+    alert("Do you really want to delete");
     try {
       await axios.delete(`${API}${id}/`);
       fetchData();
     } catch (e) {
       console.log("Error deleting notes");
     }
+  };
+
+  const handleEdit = (note) => {
+    setTitle(note.title);
+    setContent(note.content);
+    setEditId(note.id);
+  };
+
+  const handleCancelEdit = () => {
+    setTitle("");
+    setContent("");
+    setEditId(null);
   };
 
   return (
@@ -62,9 +84,36 @@ const App = () => {
         ></textarea>
         <br />
         <br />
-        <button type="submit" style={{ padding: "10px", fontSize: "1.2rem" }}>
-          Add Notes +{" "}
+        <button
+          type="submit"
+          style={{
+            padding: "10px",
+            fontSize: "1.2rem",
+            backgroundColor: editId ? "orange" : "green",
+            color: "white",
+            borderRadius: "5px",
+            cursor: "pointer",
+          }}
+        >
+          {editId ? "Update Note" : "Add Note"}
         </button>
+        {editId && (
+          <button
+            onClick={handleCancelEdit}
+            type="button"
+            style={{
+              padding: "10px",
+              fontSize: "1.2rem",
+              marginLeft: "5px",
+              backgroundColor: "#a38841",
+              color: "white",
+              borderRadius: "5px",
+              cursor: "pointer",
+            }}
+          >
+            Cancel
+          </button>
+        )}
       </form>
       {/*  */}
       <div>
@@ -90,12 +139,30 @@ const App = () => {
               <div style={{ display: "flex", flexDirection: "column" }}>
                 <h4>{note.title}</h4>
                 <p>{note.content}</p>
-                <button
-                  onClick={() => handleDelete(note.id)}
-                  style={{ padding: "5px 10px", cursor: "pointer" }}
-                >
-                  Delete
-                </button>
+                <div style={{ display: "flex", gap: "10px" }}>
+                  <button
+                    onClick={() => handleDelete(note.id)}
+                    style={{
+                      padding: "10px 15px",
+                      cursor: "pointer",
+                      backgroundColor: "rgb(250, 69, 69,0.7)",
+                      borderRadius: "5px",
+                    }}
+                  >
+                    Delete
+                  </button>
+                  <button
+                    onClick={() => handleEdit(note)}
+                    style={{
+                      padding: "10px 15px",
+                      cursor: "pointer",
+                      backgroundColor: "#f3b364",
+                      borderRadius: "5px",
+                    }}
+                  >
+                    Edit
+                  </button>
+                </div>
               </div>
             </div>
           ))}
